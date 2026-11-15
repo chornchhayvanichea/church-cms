@@ -124,7 +124,9 @@ class BlogController extends Controller
 
         $oldMedia = $blog->getMedia('editor-images');
         foreach ($oldMedia as $media) {
-            if (! str_contains($blog->content, $media->getUrl())) {
+            // match by media id path too: full URLs embed the app host, which changes on domain moves
+            if (! str_contains($blog->content, $media->getUrl())
+                && ! str_contains($blog->content, '/storage/'.$media->id.'/')) {
                 $media->delete();
             }
         }

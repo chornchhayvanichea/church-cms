@@ -84,4 +84,24 @@ class BlogEditorImagesTest extends TestCase
         $this->assertCount(0, \App\Models\Blog::find($id)->getMedia('editor-images'));
         $this->assertCount(0, $this->admin->fresh()->getMedia('editor-temp'));
     }
+
+    public function test_editing_after_domain_change_keeps_editor_images(): void
+    {
+        $url = $this->uploadEditorImage();
+        $response = $this->actingAs($this->admin)->postJson('/api/blogs', [
+            'title' => 'Hello',
+            'content' => "<p>see <img src=\"{$url}\"></p>",
+        ]);
+        $response->assertCreated();
+        $id = $response->json('data.id');
+
+        // content written under the old host survives a domain change
+        $blog = \App\Models\Blog::find($id);
+        $blog->update(['content' => str_replace(config('app.url'), 'https://old-host.example', $blog->content)]);
+
+        $response = $this->actingAs($this->admin)->putJson("/api/blogs/{$id}", ['title' => 'Renamed']);
+        $response->assertOk();
+
+        $this->assertCount(1, \App\Models\Blog::find($id)->getMedia('editor-images'));
+    }
 }
