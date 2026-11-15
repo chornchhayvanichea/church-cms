@@ -9,6 +9,7 @@ use App\Models\Sermon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
+use Mews\Purifier\Facades\Purifier;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
@@ -69,6 +70,10 @@ class SermonController extends Controller
     {
         $validated = $request->validated();
 
+        if (isset($validated['notes'])) {
+            $validated['notes'] = Purifier::clean($validated['notes']);
+        }
+
         $sermon = Sermon::create([
             ...$validated,
             'created_by' => Auth::id(),
@@ -90,6 +95,10 @@ class SermonController extends Controller
             'video' => self::SERMON_VIDEO,
             'audio' => self::SERMON_AUDIO,
         ];
+
+        if (isset($validated['notes'])) {
+            $validated['notes'] = Purifier::clean($validated['notes']);
+        }
 
         foreach ($fileFields as $field => $collection) {
             if ($request->hasFile($field)) {

@@ -12,6 +12,9 @@ class SearchController extends Controller
     {
         $q = trim($request->get('q', ''));
 
+        // strip LIKE wildcards; nobody searches for a literal % or _
+        $q = str_replace(['%', '_'], '', $q);
+
         if (mb_strlen($q) < 2) {
             return response()->json(['sermons' => [], 'blogs' => [], 'events' => []]);
         }
@@ -28,7 +31,8 @@ class SearchController extends Controller
             ->limit(5)
             ->get(['id', 'title', 'slug', 'excerpt']);
 
-        $events = Event::where('title', 'like', "%{$q}%")
+        $events = Event::where('status', 'upcoming')
+            ->where('title', 'like', "%{$q}%")
             ->orderByDesc('event_date')
             ->limit(5)
             ->get(['id', 'title', 'event_date', 'location']);

@@ -69,11 +69,13 @@ class SeriesController extends Controller
             'sermon_ids.*' => ['integer', 'exists:sermons,id'],
         ]);
 
-        Sermon::where('series_id', $series->id)->update(['series_id' => null]);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $series) {
+            Sermon::where('series_id', $series->id)->update(['series_id' => null]);
 
-        if (! empty($request->sermon_ids)) {
-            Sermon::whereIn('id', $request->sermon_ids)->update(['series_id' => $series->id]);
-        }
+            if (! empty($request->sermon_ids)) {
+                Sermon::whereIn('id', $request->sermon_ids)->update(['series_id' => $series->id]);
+            }
+        });
 
         return new SeriesResource($series->load('sermons'));
     }

@@ -20,10 +20,13 @@ class UserController extends Controller
         $perPage = min((int) request()->get('per_page', 15), 100);
 
         $users = QueryBuilder::for(User::class)
+            ->with('roles')
             ->allowedFilters([
                 AllowedFilter::partial('name'),
                 AllowedFilter::partial('email'),
-                AllowedFilter::exact('role'),
+                AllowedFilter::callback('role', function ($query, $value) {
+                    $query->whereHas('roles', fn ($q) => $q->where('name', $value));
+                }),
             ])
             ->defaultSort('-created_at')
             ->paginate($perPage);

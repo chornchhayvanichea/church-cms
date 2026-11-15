@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MediaRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Blog;
+use App\Models\Event;
+use App\Models\Series;
+use App\Models\Sermon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -68,9 +71,10 @@ class MediaController extends Controller
         $media = Media::findOrFail($id);
 
         if (! $request->boolean('force')) {
-            $inUse = Media::where('model_type', Blog::class)
-                ->where('original_url', $media->original_url)
-                ->exists()
+            $inUse = in_array($media->model_type, [Blog::class, Sermon::class, Event::class, Series::class])
+                || Media::where('model_type', Blog::class)
+                    ->where('original_url', $media->original_url)
+                    ->exists()
                 || Blog::where('thumbnail', $media->original_url)->exists();
 
             if ($inUse) {
