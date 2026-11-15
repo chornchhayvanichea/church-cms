@@ -14,14 +14,6 @@ export default defineNuxtConfig({
   colorMode: {
     preference: "light", // Sets the default theme to light mode
   },
-  nitro: {
-    devProxy: {
-      "/storage/": {
-        target: `${process.env.VITE_API_BASE ?? "http://localhost:8000"}/storage/`,
-        changeOrigin: true,
-      },
-    },
-  },
   vite: {
     optimizeDeps: {
       include: [

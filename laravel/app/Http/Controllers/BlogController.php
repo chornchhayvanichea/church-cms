@@ -6,11 +6,13 @@ use App\Http\Requests\Blog\BlogStoreRequest;
 use App\Http\Requests\Blog\BlogUpdateRequest;
 use App\Http\Resources\BlogResource;
 use App\Models\Blog;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Mews\Purifier\Facades\Purifier;
+use Spatie\MediaLibrary\MediaCollections\Models\Media as SpatieMedia;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
@@ -76,9 +78,9 @@ class BlogController extends Controller
 
         $blog->handleMediaUpload($request, 'thumbnail', self::BLOG_THUMBNAIL);
 
-        auth()->user()->getMedia('editor-temp')->each(function ($media) use ($blog) {
-            $media->copy($blog, 'editor-images');
-        });
+        $content = $validated['content'] ?? $blog->content;
+        $this->syncEditorImages($blog, $content);
+        $blog->update(['content' => $content]);
 
         $blog->load('author');
 
@@ -91,7 +93,7 @@ class BlogController extends Controller
         $media = auth()->user()->addMediaFromRequest('image')->toMediaCollection('editor-temp');
 
         return response()->json([
-            'url' => '/storage/'.$media->id.'/'.$media->file_name,
+            'url' => $media->getUrl(),
             'media_id' => $media->id,
         ]);
     }
@@ -114,6 +116,11 @@ class BlogController extends Controller
         $blog->handleMediaUpload($request, 'thumbnail', self::BLOG_THUMBNAIL);
 
         $blog->update($validated);
+        $content = $blog->content;
+        $this->syncEditorImages($blog, $content);
+        if ($content !== $blog->content) {
+            $blog->update(['content' => $content]);
+        }
 
         $oldMedia = $blog->getMedia('editor-images');
         foreach ($oldMedia as $media) {
@@ -129,7 +136,6 @@ class BlogController extends Controller
 
     public function destroy(Blog $blog): JsonResponse
     {
-
         $blog->clearMediaCollection(self::BLOG_THUMBNAIL);
         $blog->clearMediaCollection('editor-images');
         $blog->delete();
@@ -137,5 +143,35 @@ class BlogController extends Controller
         return response()->json([
             'message' => 'Blog has been deleted successfully.',
         ]);
+    }
+
+    /**
+     * Copy the user's scratch editor uploads onto the blog, point the content
+     * HTML at the copies, and empty the scratchpad.
+     * shortcut: all temp images go to one blog per save, concurrent drafts on
+     * two blogs would lose images — upgrade if that becomes a workflow.
+     */
+    private function syncEditorImages(Blog $blog, string &$content): void
+    {
+        $user = auth()->user();
+        if (! $user) {
+            return;
+        }
+
+        // re-query, don't trust the morph relation cache (stale within a request cycle)
+        $rows = SpatieMedia::query()
+            ->where('model_type', User::class)
+            ->where('model_id', $user->id)
+            ->where('collection_name', 'editor-temp')
+            ->get();
+        $rows->each(function ($media) use ($blog, &$content) {
+            $copy = $media->copy($blog, 'editor-images');
+            $content = str_replace(
+                [$media->getUrl(), '/storage/'.$media->id.'/'.$media->file_name],
+                $copy->getUrl(),
+                $content
+            );
+            $media->delete();
+        });
     }
 }
