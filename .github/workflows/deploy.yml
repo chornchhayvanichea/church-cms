@@ -20,16 +20,18 @@ jobs:
           cd nuxt-app
           npm install
           npm run build
+        env:
+          VITE_API_BASE: ${{ secrets.VITE_API_BASE }}
 
       - name: Upload Nuxt build
-        uses: appleboy/scp-action@v0.1.7
+        uses: easingthemes/ssh-deploy@v5
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "nuxt-app/.output/"
-          target: "/var/www/church-cms/nuxt-app/"
-          strip_components: 2
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          ARGS: "-rlgoDzvc -i --delete"
+          SOURCE: "nuxt-app/.output/"
+          REMOTE_HOST: ${{ secrets.SSH_HOST }}
+          REMOTE_USER: ${{ secrets.SSH_USER }}
+          TARGET: "/var/www/church-cms/nuxt-app/"
 
       - name: Deploy Laravel + restart Nuxt
         uses: appleboy/ssh-action@v1
@@ -41,11 +43,16 @@ jobs:
             cd /var/www/church-cms/laravel
             git pull
             composer install --no-dev
+            mkdir -p database/backups
+            cp database/database.sqlite "database/backups/db-$(date +%F-%H%M).sqlite"
             php artisan migrate --force
             php artisan config:cache
             php artisan route:cache
             chown -R www-data:www-data storage/ database/
             chmod 664 database/database.sqlite
+
+            # keep the 5 newest backups
+            ls -1t database/backups/db-*.sqlite | tail -n +6 | xargs -r rm --
 
             # restart nuxt
             pm2 restart nuxt-app
