@@ -23,7 +23,7 @@ class BlogResource extends JsonResource
             'thumbnail' => $this->getFirstMediaUrl('Blog/thumbnail') ?: ($this->thumbnail ?? null),
             'status' => $this->status,
             'author_id' => $this->author_id,
-            'author' => new UserResource($this->whenLoaded('author')),
+            'author' => new UserResource($this->whenLoaded('author'), 'brief'),
             'published_at' => $this->published_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

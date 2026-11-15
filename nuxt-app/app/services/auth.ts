@@ -18,6 +18,3 @@ export const loginApi = async (data: LoginData) => {
 export const logoutApi = () => {
   return api.post<{ message: string }>(END_POINTS.AUTH.LOGOUT);
 };
-//export const signupApi = async (data: SignupData) => {
-//  return api.post<ApiResponse<User>>(END_POINTS.AUTH.SIGNUP, data);
-//};

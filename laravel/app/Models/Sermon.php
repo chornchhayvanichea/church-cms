@@ -38,7 +38,6 @@ class Sermon extends Model implements HasMedia
         'audio',
         'thumbnail',
         'status',
-        'view_count',
         'created_by',
         'series_id',
         'published_at',

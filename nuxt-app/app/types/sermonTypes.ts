@@ -23,7 +23,6 @@ export interface Sermon {
   audio?: string;
   thumbnail?: string;
   status?: SermonStatus;
-  view_count: number;
   created_by: User;
   published_at?: string;
   // created_at: string;
