@@ -1,7 +1,7 @@
 export const appendFileOrUrl = (
   formData: FormData,
   key: string,
-  value?: File | string,
+  value?: File | string | null,
 ) => {
   if (value instanceof File) {
     formData.append(key, value);
