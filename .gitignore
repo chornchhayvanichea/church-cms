@@ -49,3 +49,8 @@ laravel/Thumbs.db
 laravel/.env
 laravel/.env.*
 CLAUDE.md
+AGENTS.md
+
+# One-off Neon migration scripts and dumps: they hold live credentials/data
+laravel/neondb*.sh
+laravel/*.dump
