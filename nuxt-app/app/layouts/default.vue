@@ -14,7 +14,7 @@ useHead({
 </script>
 
 <template>
-  <div style="font-family: &quot;DM Sans&quot;, sans-serif">
+  <div class="font-sans antialiased">
     <AppHeader />
     <UMain>
       <slot />

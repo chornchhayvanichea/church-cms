@@ -43,23 +43,22 @@ const formatDate = (d: string) =>
   <div>
     <!-- Hero -->
     <div
-      class="relative min-h-[44vh] flex items-end bg-[#0c0c0c] bg-cover bg-center overflow-hidden"
+      class="relative min-h-[44vh] flex items-end bg-surface-dark bg-cover bg-center overflow-hidden"
       :style="{ backgroundImage: `url(${sermonBg})` }"
     >
-      <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/30 to-black/80" />
+      <div class="absolute inset-0 bg-gradient-to-b from-surface-dark/30 via-surface-dark/30 to-surface-dark/80" />
       <div class="relative z-10 w-full max-w-3xl mx-auto px-5 sm:px-8 pt-28 pb-10 sm:pb-12">
         <div class="flex items-center gap-3 mb-4">
-          <div class="h-px w-8 bg-[#c9a96e] opacity-60" />
-          <p class="text-[#c9a96e] text-[0.65rem] font-medium tracking-[0.25em] uppercase opacity-80">The Word</p>
-          <div class="h-px w-8 bg-[#c9a96e] opacity-60" />
+          <div class="h-px w-8 bg-brand opacity-60" />
+          <p class="text-brand text-[0.65rem] font-medium tracking-[0.25em] uppercase opacity-80 sans">The Word</p>
+          <div class="h-px w-8 bg-brand opacity-60" />
         </div>
         <h1
-          class="text-white leading-none"
-          style="font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 8vw, 5rem); font-weight: 500; letter-spacing: -0.02em;"
+          class="text-text-inverse leading-none serif text-4xl sm:text-5xl lg:text-6xl tracking-tight"
         >
           {{ settings.sermons_hero_title || 'Sermons' }}
         </h1>
-        <p class="text-white/55 text-base leading-relaxed mt-3 max-w-lg" style="font-weight: 300;">
+        <p class="text-text-inverse/55 text-base leading-relaxed mt-3 max-w-lg sans font-light;">
           {{ settings.sermons_hero_description || 'Listen to messages that encourage, challenge, and grow your faith.' }}
         </p>
       </div>
@@ -70,10 +69,12 @@ const formatDate = (d: string) =>
       <div class="flex items-center justify-between mb-6">
         <div v-if="seriesList.length" class="flex gap-2 flex-wrap">
           <button
-            class="text-sm px-3 py-1 rounded-full border transition-colors"
-            :class="seriesFilter === null
-              ? 'border-gray-900 dark:border-white text-gray-900 dark:text-white'
-              : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-400'"
+            class="text-sm px-3 py-1 rounded-full border transition-colors focus-ring"
+            :class="
+              seriesFilter === null
+                ? 'border-text-primary dark:border-text-primary-dark text-text-primary dark:text-text-primary-dark'
+                : 'border-border dark:border-border-dark text-text-secondary dark:text-text-secondary-dark hover:border-border-hover dark:hover:border-border-hover'
+            "
             @click="seriesFilter = null"
           >
             All
@@ -81,10 +82,12 @@ const formatDate = (d: string) =>
           <button
             v-for="s in seriesList"
             :key="s.id"
-            class="text-sm px-3 py-1 rounded-full border transition-colors"
-            :class="seriesFilter === s.id
-              ? 'border-gray-900 dark:border-white text-gray-900 dark:text-white'
-              : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-400'"
+            class="text-sm px-3 py-1 rounded-full border transition-colors focus-ring"
+            :class="
+              seriesFilter === s.id
+                ? 'border-text-primary dark:border-text-primary-dark text-text-primary dark:text-text-primary-dark'
+                : 'border-border dark:border-border-dark text-text-secondary dark:text-text-secondary-dark hover:border-border-hover dark:hover:border-border-hover'
+            "
             @click="seriesFilter = s.id"
           >
             {{ s.name }}
@@ -104,54 +107,54 @@ const formatDate = (d: string) =>
       <!-- Loading -->
       <div v-if="publicLoading" class="space-y-8">
         <div v-for="i in 5" :key="i" class="flex gap-5 animate-pulse">
-          <div class="w-28 h-20 bg-gray-100 dark:bg-gray-800 rounded shrink-0" />
+          <div class="w-28 h-20 bg-surface-muted dark:bg-surface-hover-dark rounded shrink-0" />
           <div class="flex-1 space-y-3">
-            <div class="h-5 bg-gray-100 dark:bg-gray-800 rounded w-3/4" />
-            <div class="h-4 bg-gray-100 dark:bg-gray-800 rounded w-full" />
-            <div class="h-3 bg-gray-100 dark:bg-gray-800 rounded w-32" />
+            <div class="h-5 bg-surface-muted dark:bg-surface-hover-dark rounded w-3/4" />
+            <div class="h-4 bg-surface-muted dark:bg-surface-hover-dark rounded w-full" />
+            <div class="h-3 bg-surface-muted dark:bg-surface-hover-dark rounded w-32" />
           </div>
         </div>
       </div>
 
       <!-- Empty -->
-      <div v-else-if="publicSermons.length === 0" class="py-20 text-center text-gray-400">
+      <div v-else-if="publicSermons.length === 0" class="py-20 text-center text-text-muted dark:text-text-muted-dark sans">
         <p>No sermons yet.</p>
       </div>
 
       <!-- Feed -->
-      <div v-else class="divide-y divide-gray-100 dark:divide-gray-800">
+      <div v-else class="divide-y divide-border dark:divide-border-dark">
         <NuxtLink
           v-for="sermon in publicSermons"
           :key="sermon.id"
           :to="`/sermons/${sermon.slug}`"
-          class="group flex gap-5 py-7 items-start"
+          class="group flex gap-5 py-6 items-start focus-ring"
         >
-          <div class="relative w-32 h-20 shrink-0 overflow-hidden bg-gray-100 dark:bg-gray-800">
+          <div class="relative w-32 h-20 shrink-0 overflow-hidden rounded-lg border border-border dark:border-border-dark bg-surface-muted dark:bg-surface-hover-dark">
             <img
               v-if="sermon.thumbnail"
               :src="sermon.thumbnail"
               :alt="sermon.title"
-              class="w-full h-full object-cover group-hover:opacity-80 transition-opacity"
+              class="w-full h-full object-cover group-hover:opacity-90 transition-opacity duration-300"
             />
-            <div v-else class="w-full h-full bg-gray-100 dark:bg-gray-800" />
-            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-              <UIcon name="i-lucide-play" class="w-6 h-6 text-white drop-shadow" />
+            <div v-else class="w-full h-full bg-surface-muted dark:bg-surface-hover-dark" />
+            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <UIcon name="i-lucide-play" class="w-6 h-6 text-text-inverse" />
             </div>
           </div>
 
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500 mb-1.5">
+            <div class="flex items-center gap-2 text-xs text-text-muted dark:text-text-muted-dark mb-1.5 sans">
               <span v-if="sermon.series">{{ sermon.series.name }}</span>
               <span v-if="sermon.series">&bull;</span>
               <span>{{ formatDate(sermon.sermon_date) }}</span>
             </div>
-            <h2 class="text-base font-bold text-gray-900 dark:text-white group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors leading-snug mb-1">
+            <h2 class="text-base font-bold text-text-primary dark:text-text-primary-dark group-hover:text-brand dark:group-hover:text-brand transition-colors leading-snug mb-1">
               {{ sermon.title }}
             </h2>
-            <p v-if="sermon.description" class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-2">
+            <p v-if="sermon.description" class="text-sm text-text-secondary dark:text-text-secondary-dark line-clamp-2 mb-2 sans">
               {{ sermon.description }}
             </p>
-            <div class="flex items-center gap-3 text-xs text-gray-400 dark:text-gray-500">
+            <div class="flex items-center gap-3 text-xs text-text-muted dark:text-text-muted-dark sans">
               <span v-if="sermon.speaker">{{ sermon.speaker }}</span>
               <span v-if="sermon.video" class="flex items-center gap-1">
                 <UIcon name="i-lucide-video" class="w-3 h-3" /> Video
@@ -165,7 +168,7 @@ const formatDate = (d: string) =>
       </div>
 
       <!-- Pagination -->
-      <div v-if="publicMeta.last_page > 1" class="flex justify-center mt-10">
+      <div v-if="publicMeta.last_page > 1" class="flex justify-center mt-10 pt-8 border-t border-border dark:border-border-dark">
         <UPagination v-model:page="page" :total="publicMeta.total" :items-per-page="publicMeta.per_page" />
       </div>
     </UContainer>

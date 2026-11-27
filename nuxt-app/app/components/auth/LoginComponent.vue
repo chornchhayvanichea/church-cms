@@ -26,19 +26,12 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     <!-- Heading -->
     <div class="mb-8">
       <h2
-        class="text-gray-900 dark:text-white font-medium mb-1.5"
-        style="
-          font-family: &quot;Cormorant Garamond&quot;, serif;
-          font-size: 2.4rem;
-          letter-spacing: -0.01em;
-          line-height: 1.1;
-        "
+        class="text-text-primary dark:text-text-primary-dark font-medium mb-1.5 serif text-3xl"
       >
         Welcome back
       </h2>
       <p
-        class="text-gray-400 text-sm"
-        style="font-family: &quot;DM Sans&quot;, sans-serif"
+        class="text-text-muted dark:text-text-muted-dark text-sm sans"
       >
         Sign in to access your dashboard
       </p>
@@ -84,10 +77,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
           block
           color="neutral"
           :loading="store.loading"
-          style="
-            font-family: &quot;DM Sans&quot;, sans-serif;
-            letter-spacing: 0.04em;
-          "
+          class="sans tracking-wider"
         >
           Sign In
         </UButton>

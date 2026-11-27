@@ -87,56 +87,37 @@ const listenLinks = [
   <div class="overflow-hidden">
     <!-- Hero -->
     <div
-      class="relative w-full min-h-[90vh] flex items-center justify-center bg-[#0c0c0c] overflow-hidden"
+      class="relative w-full min-h-[85vh] flex items-center justify-center bg-surface-dark overflow-hidden"
     >
       <img
         :src="crosswheat"
         alt=""
-        class="absolute inset-0 w-full h-full object-cover opacity-40"
-      />
-      <!-- Multi-layer overlay for depth -->
-      <div
-        class="absolute inset-0 bg-linear-to-b from-black/30 via-transparent to-black/60"
+        class="absolute inset-0 w-full h-full object-cover opacity-30"
       />
       <div
-        class="absolute inset-0 bg-linear-to-r from-black/20 via-transparent to-black/20"
+        class="absolute inset-0 bg-gradient-to-b from-surface-dark/40 via-transparent to-surface-dark/80"
       />
 
-      <!-- Decorative gold cross top-right -->
-      <div class="absolute top-12 right-12 opacity-20 hidden lg:block">
-        <svg width="28" height="38" viewBox="0 0 28 38" fill="none">
-          <rect x="10" y="0" width="8" height="38" rx="1" fill="#c9a96e" />
-          <rect x="0" y="10" width="28" height="8" rx="1" fill="#c9a96e" />
-        </svg>
-      </div>
-
-      <div class="relative z-10 text-center px-6 max-w-4xl pt-16">
+      <div class="relative z-10 text-center px-6 max-w-4xl pt-16 pb-12">
         <!-- Overline -->
         <div class="flex items-center justify-center gap-3 mb-6">
-          <div class="h-px w-10 bg-[#c9a96e] opacity-60" />
+          <div class="h-px w-10 bg-brand opacity-60" />
           <p
-            class="text-[#c9a96e] text-[0.65rem] font-medium tracking-[0.25em] uppercase opacity-80"
+            class="text-brand text-[0.65rem] font-medium tracking-[0.25em] uppercase opacity-80 sans"
           >
             Welcome to JSY Church
           </p>
-          <div class="h-px w-10 bg-[#c9a96e] opacity-60" />
+          <div class="h-px w-10 bg-brand opacity-60" />
         </div>
 
         <h1
-          class="text-white leading-none mb-6"
-          style="
-            font-family: &quot;Cormorant Garamond&quot;, serif;
-            font-size: clamp(3.5rem, 9vw, 7rem);
-            font-weight: 500;
-            letter-spacing: -0.01em;
-          "
+          class="text-text-inverse leading-none mb-6 serif text-5xl sm:text-6xl lg:text-7xl tracking-tight"
         >
           {{ settings.home_hero_title || "Test deployment" }}
         </h1>
 
         <p
-          class="text-white/60 text-base sm:text-lg leading-relaxed mb-10 max-w-lg mx-auto"
-          style="font-family: &quot;DM Sans&quot;, sans-serif; font-weight: 300"
+          class="text-text-inverse/60 text-base sm:text-lg leading-relaxed mb-10 max-w-lg mx-auto sans font-light"
         >
           {{
             settings.home_hero_description ||
@@ -147,14 +128,14 @@ const listenLinks = [
         <div class="flex flex-wrap gap-3 justify-center">
           <NuxtLink
             to="/sermons"
-            class="inline-flex items-center gap-2 px-6 py-3 bg-white text-gray-900 text-sm font-medium rounded-full hover:bg-gray-100 transition-colors"
+            class="inline-flex items-center gap-2 px-6 py-3 bg-text-inverse text-text-primary text-sm font-medium rounded-full hover:bg-surface/90 transition-colors focus-ring sans"
           >
             <UIcon name="i-lucide-play" class="w-4 h-4" />
             Listen to Sermons
           </NuxtLink>
           <NuxtLink
             to="/about"
-            class="inline-flex items-center gap-2 px-6 py-3 border border-white/40 text-white text-sm font-medium rounded-full hover:bg-white/10 hover:border-white/60 transition-colors"
+            class="inline-flex items-center gap-2 px-6 py-3 border border-text-inverse/40 text-text-inverse text-sm font-medium rounded-full hover:bg-text-inverse/10 hover:border-text-inverse/60 transition-colors focus-ring sans"
           >
             Our Story
           </NuxtLink>
@@ -162,9 +143,9 @@ const listenLinks = [
 
         <!-- Scroll hint -->
         <div
-          class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-30"
+          class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40"
         >
-          <div class="w-px h-8 bg-white animate-pulse" />
+          <div class="w-px h-8 bg-text-inverse animate-pulse" />
         </div>
       </div>
     </div>
@@ -174,47 +155,32 @@ const listenLinks = [
       title="Ministries"
       headline="Our Mission"
       :features="ministries"
-      :ui="{ features: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8' }"
-      class="bg-gray-100"
+      :ui="{ features: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6' }"
+      class="bg-surface-muted dark:bg-surface-muted-dark"
     />
 
     <!-- Stats -->
-    <section class="relative bg-[#0c0c0c] py-12 sm:py-16 overflow-hidden">
-      <div
-        class="absolute inset-0 opacity-[0.03]"
-        style="
-          background-image: radial-gradient(
-            circle,
-            #ffffff 1px,
-            transparent 1px
-          );
-          background-size: 28px 28px;
-        "
-      />
+    <section class="relative bg-surface-dark py-12 sm:py-16 overflow-hidden">
+      <div class="absolute inset-0 opacity-[0.03]">
+        <div
+          class="absolute inset-0"
+          style="background-image: radial-gradient(circle, #ffffff 1px, transparent 1px); background-size: 28px 28px;"
+        />
+      </div>
       <UContainer class="relative">
-        <div class="grid grid-cols-3 divide-x divide-white/10">
+        <div class="grid grid-cols-3 divide-x divide-text-inverse/10">
           <div
             v-for="stat in stats"
             :key="stat.label"
             class="text-center px-4 sm:px-8"
           >
             <p
-              class="text-[#c9a96e] mb-1.5"
-              style="
-                font-family: &quot;Cormorant Garamond&quot;, serif;
-                font-size: clamp(2rem, 5vw, 3rem);
-                font-weight: 500;
-                letter-spacing: -0.01em;
-              "
+              class="text-brand tabular-nums mb-1.5 serif text-3xl sm:text-4xl font-medium"
             >
               {{ stat.number }}
             </p>
             <p
-              class="text-white/45 text-xs sm:text-sm tracking-wide"
-              style="
-                font-family: &quot;DM Sans&quot;, sans-serif;
-                font-weight: 300;
-              "
+              class="text-text-inverse/45 text-xs sm:text-sm tracking-wide sans font-light"
             >
               {{ stat.label }}
             </p>
@@ -231,9 +197,9 @@ const listenLinks = [
     >
       <div v-if="upcomingEvents.length" class="space-y-6">
         <template v-for="(event, idx) in upcomingEvents" :key="event.id">
-          <div class="flex flex-col sm:flex-row gap-8 items-start">
-            <div class="flex-1 p-6 sm:p-8">
-              <div class="flex items-center gap-2 text-sm text-gray-400 mb-2">
+          <div class="flex flex-col sm:flex-row gap-6 items-start">
+            <div class="flex-1 p-4 sm:p-6">
+              <div class="flex items-center gap-2 text-sm text-text-muted mb-2 sans">
                 <UIcon name="i-lucide-calendar" class="w-4 h-4" />
                 <span>{{ formatDate(event.event_date) }}</span>
                 <span v-if="event.event_time"
@@ -241,26 +207,26 @@ const listenLinks = [
                 >
               </div>
               <h3
-                class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-3"
+                class="text-2xl sm:text-3xl font-bold text-text-primary dark:text-text-primary-dark mb-3 serif"
               >
                 {{ event.title }}
               </h3>
               <p
                 v-if="event.description"
-                class="text-base sm:text-lg text-gray-600 dark:text-gray-400 mb-4 leading-relaxed"
+                class="text-base text-text-secondary dark:text-text-secondary-dark mb-4 leading-relaxed sans"
               >
                 {{ event.description }}
               </p>
               <NuxtLink
                 to="/events"
-                class="inline-flex items-center gap-2 text-amber-600 font-semibold hover:text-amber-700 transition-colors"
+                class="inline-flex items-center gap-2 text-brand font-semibold hover:text-brand-hover transition-colors focus-ring sans"
               >
                 See all events
                 <UIcon name="i-lucide-arrow-right" class="w-4 h-4" />
               </NuxtLink>
             </div>
             <div
-              class="w-full sm:w-96 h-64 sm:h-80 rounded-lg overflow-hidden shadow-lg shrink-0 bg-gray-100 dark:bg-gray-800"
+              class="w-full sm:w-96 h-64 sm:h-80 rounded-lg overflow-hidden border border-border dark:border-border-dark shrink-0 bg-surface-muted dark:bg-surface-muted-dark"
             >
               <img
                 v-if="event.image"
@@ -274,7 +240,7 @@ const listenLinks = [
               >
                 <UIcon
                   name="i-lucide-calendar"
-                  class="w-12 h-12 text-gray-300 dark:text-gray-600"
+                  class="w-12 h-12 text-text-muted dark:text-text-muted-dark"
                 />
               </div>
             </div>
@@ -282,16 +248,16 @@ const listenLinks = [
           <USeparator v-if="idx < upcomingEvents.length - 1" />
         </template>
       </div>
-      <div v-else class="py-10 text-center text-gray-400 text-sm">
+      <div v-else class="py-10 text-center text-text-muted text-sm sans">
         No upcoming events. Check back soon.
       </div>
     </UPageSection>
 
     <!-- Latest Sermon -->
     <UPageSection
-      class="bg-cover bg-center bg-fixed min-h-[50%]"
+      class="bg-cover bg-center min-h-[40vh]"
       :style="{
-        backgroundImage: `linear-gradient(rgba(255,255,255,0.2), rgba(0,0,0,0.4)), url(${sermon})`,
+        backgroundImage: `linear-gradient(to bottom, rgba(15,23,42,0.4), rgba(15,23,42,0.8)), url(${sermon})`,
       }"
       title="Latest Sermon"
       orientation="horizontal"
@@ -301,28 +267,22 @@ const listenLinks = [
         'Join us every week as we dive into Scripture and grow together in faith.'
       "
       :links="listenLinks"
-      :ui="{ description: 'text-white', title: 'text-gray-100' }"
+      :ui="{ description: 'text-text-inverse', title: 'text-text-inverse/90' }"
     />
 
     <!-- Latest Sermons (real data) -->
     <UContainer class="max-w-3xl py-16">
       <div
-        class="flex items-center justify-between pb-5 border-b border-gray-100 dark:border-gray-800 mb-2"
+        class="flex items-center justify-between pb-4 border-b border-border dark:border-border-dark mb-2"
       >
         <h2
-          class="text-gray-900 dark:text-white"
-          style="
-            font-family: &quot;Cormorant Garamond&quot;, serif;
-            font-size: 1.6rem;
-            font-weight: 500;
-            letter-spacing: -0.01em;
-          "
+          class="text-text-primary dark:text-text-primary-dark serif text-2xl font-medium tracking-tight"
         >
           Recent Sermons
         </h2>
         <NuxtLink
           to="/sermons"
-          class="text-sm text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+          class="text-sm text-text-muted hover:text-text-secondary dark:hover:text-text-secondary-dark transition-colors focus-ring sans"
         >
           All sermons →
         </NuxtLink>
@@ -330,81 +290,75 @@ const listenLinks = [
 
       <div
         v-if="latestSermons.length"
-        class="divide-y divide-gray-100 dark:divide-gray-800"
+        class="divide-y divide-border dark:divide-border-dark"
       >
         <NuxtLink
           v-for="s in latestSermons"
           :key="s.id"
           :to="`/sermons/${s.slug}`"
-          class="group flex gap-5 py-7 items-start"
+          class="group flex gap-5 py-6 items-start focus-ring"
         >
           <div
-            class="relative w-32 h-20 shrink-0 overflow-hidden bg-gray-100 dark:bg-gray-800"
+            class="relative w-32 h-20 shrink-0 overflow-hidden rounded-lg border border-border dark:border-border-dark bg-surface-muted dark:bg-surface-muted-dark"
           >
             <img
               v-if="s.thumbnail"
               :src="s.thumbnail"
               :alt="s.title"
-              class="w-full h-full object-cover group-hover:opacity-80 transition-opacity"
+              class="w-full h-full object-cover group-hover:opacity-90 transition-opacity duration-300"
             />
-            <div v-else class="w-full h-full bg-gray-100 dark:bg-gray-800" />
+            <div v-else class="w-full h-full bg-surface-muted dark:bg-surface-muted-dark" />
             <div
-              class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+              class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
             >
               <UIcon
                 name="i-lucide-play"
-                class="w-6 h-6 text-white drop-shadow"
+                class="w-6 h-6 text-text-inverse"
               />
             </div>
           </div>
           <div class="flex-1 min-w-0">
             <div
-              class="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500 mb-1.5"
+              class="flex items-center gap-2 text-xs text-text-muted dark:text-text-muted-dark mb-1.5 sans"
             >
               <span v-if="s.series">{{ s.series.name }}</span>
               <span v-if="s.series">&bull;</span>
               <span>{{ formatDate(s.sermon_date) }}</span>
             </div>
             <h3
-              class="text-base font-bold text-gray-900 dark:text-white group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors leading-snug mb-1"
+              class="text-base font-bold text-text-primary dark:text-text-primary-dark group-hover:text-brand dark:group-hover:text-brand transition-colors leading-snug mb-1"
             >
               {{ s.title }}
             </h3>
             <p
               v-if="s.description"
-              class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2"
+              class="text-sm text-text-secondary dark:text-text-secondary-dark line-clamp-2"
             >
               {{ s.description }}
             </p>
           </div>
         </NuxtLink>
       </div>
-      <div v-else class="py-12 text-center text-gray-400 text-sm">
+      <div v-else class="py-12 text-center text-text-muted text-sm sans">
         No sermons yet.
       </div>
     </UContainer>
 
-    <div class="border-t border-gray-100 dark:border-gray-800" />
+    <div class="border-t border-border dark:border-border-dark" />
 
     <!-- Latest Blogs (real data) -->
     <UContainer class="max-w-3xl py-16">
       <div
-        class="flex items-center justify-between pb-5 border-b border-gray-100 dark:border-gray-800 mb-2"
+        class="flex items-center justify-between pb-4 border-b border-border dark:border-border-dark mb-2"
       >
         <h2
-          class="text-gray-900 dark:text-white"
-          style="
-            font-family: &quot;Cormorant Garamond&quot;, serif;
-            font-size: 1.6rem;
-            font-weight: 500;
-            letter-spacing: -0.01em;
-          "
+          class="text-text-primary dark:text-text-primary-dark serif text-2xl font-medium tracking-tight"
         >
           Latest Articles
         </h2>
         <NuxtLink
           to="/blogs"
-          class="text-sm text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+          class="text-sm text-text-muted hover:text-text-secondary dark:hover:text-text-secondary-dark transition-colors focus-ring sans"
         >
           All articles →
         </NuxtLink>
@@ -412,47 +366,47 @@ const listenLinks = [
 
       <div
         v-if="latestBlogs.length"
-        class="divide-y divide-gray-100 dark:divide-gray-800"
+        class="divide-y divide-border dark:divide-border-dark"
       >
         <NuxtLink
           v-for="blog in latestBlogs"
           :key="blog.id"
           :to="`/blogs/${blog.slug}`"
-          class="group flex gap-6 py-8 items-start"
+          class="group flex gap-6 py-6 items-start focus-ring"
         >
           <div class="flex-1 min-w-0">
             <div
-              class="flex items-center gap-2 text-sm text-gray-400 dark:text-gray-500 mb-2"
+              class="flex items-center gap-2 text-sm text-text-muted dark:text-text-muted-dark mb-2 sans"
             >
               <span>{{ blog.author?.name }}</span>
               <span>&bull;</span>
               <span>{{ formatDate(blog.published_at) }}</span>
             </div>
             <h3
-              class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors leading-snug mb-2"
+              class="text-xl font-bold text-text-primary dark:text-text-primary-dark group-hover:text-brand dark:group-hover:text-brand transition-colors leading-snug mb-2"
             >
               {{ blog.title }}
             </h3>
             <p
               v-if="blog.excerpt"
-              class="text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2 text-sm"
+              class="text-text-secondary dark:text-text-secondary-dark leading-relaxed line-clamp-2 text-sm sans"
             >
               {{ blog.excerpt }}
             </p>
           </div>
           <div
             v-if="blog.thumbnail"
-            class="w-28 h-20 shrink-0 overflow-hidden bg-gray-100 dark:bg-gray-800"
+            class="w-28 h-20 shrink-0 overflow-hidden rounded-lg border border-border dark:border-border-dark bg-surface-muted dark:bg-surface-muted-dark"
           >
             <img
               :src="blog.thumbnail"
               :alt="blog.title"
-              class="w-full h-full object-cover group-hover:opacity-90 transition-opacity"
+              class="w-full h-full object-cover group-hover:opacity-90 transition-opacity duration-300"
             />
           </div>
         </NuxtLink>
       </div>
-      <div v-else class="py-12 text-center text-gray-400 text-sm">
+      <div v-else class="py-12 text-center text-text-muted text-sm sans">
         No articles yet.
       </div>
     </UContainer>
