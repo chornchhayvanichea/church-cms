@@ -43,16 +43,9 @@ jobs:
             cd /var/www/church-cms/laravel
             git pull
             composer install --no-dev
-            mkdir -p database/backups
-            cp database/database.sqlite "database/backups/db-$(date +%F-%H%M).sqlite"
-            php artisan migrate --force
             php artisan config:cache
             php artisan route:cache
-            chown -R www-data:www-data storage/ database/
-            chmod 664 database/database.sqlite
-
-            # keep the 5 newest backups
-            ls -1t database/backups/db-*.sqlite | tail -n +6 | xargs -r rm --
+            chown -R www-data:www-data storage/
 
             # restart nuxt
             pm2 restart nuxt-app
