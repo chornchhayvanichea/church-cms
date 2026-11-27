@@ -17,7 +17,7 @@ class SettingController extends Controller
 
     public function update(Request $request): JsonResponse
     {
-        abort_unless($request->user()->hasRole('admin'), 403, 'Unauthorized.');
+        abort_unless($request->user()->hasAnyRole(['admin', 'dev']), 403, 'Unauthorized.');
 
         $data = $request->validate([
             'settings' => ['required', 'array'],

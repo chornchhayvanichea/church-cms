@@ -37,7 +37,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
     Route::apiResource('media', MediaController::class)->except(['destroy']);
     Route::get('overview', [ContactController::class, 'overview']);
 
-    Route::middleware(['role:admin'])->group(function () {
+    Route::middleware(['role:admin|dev'])->group(function () {
         Route::apiResource('users', UserController::class);
         Route::delete('media/{media}', [MediaController::class, 'destroy']);
         Route::put('settings', [SettingController::class, 'update']);

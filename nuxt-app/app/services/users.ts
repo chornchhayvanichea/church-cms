@@ -25,7 +25,7 @@ export const userStoreApi = (data: UserStoreData) => {
   formData.append("email", data.email);
   formData.append("password", data.password);
   formData.append("role", data.role);
-  if (data.avatar instanceof File) formData.append("avatar", data.avatar);
+  appendFileOrUrl(formData, "avatar", data.avatar);
   return api.post<ApiResponse<User>>(END_POINTS.USER.STORE, formData);
 };
 
@@ -35,8 +35,7 @@ export const userUpdateApi = (data: UserUpdateData, id: number) => {
   if (data.email) formData.append("email", data.email);
   if (data.password) formData.append("password", data.password);
   if (data.role) formData.append("role", data.role);
-  if (data.avatar instanceof File) formData.append("avatar", data.avatar);
-  else if (data.avatar === undefined) formData.append("remove_avatar", "1");
+  appendFileOrUrl(formData, "avatar", data.avatar);
   formData.append("_method", "PUT");
   return api.post<ApiResponse<User>>(END_POINTS.USER.UPDATE(id), formData);
 };
@@ -46,8 +45,7 @@ export const profileUpdateApi = (data: UserUpdateData) => {
   if (data.name) formData.append("name", data.name);
   if (data.email) formData.append("email", data.email);
   if (data.password) formData.append("password", data.password);
-  if (data.avatar instanceof File) formData.append("avatar", data.avatar);
-  else if (data.avatar === undefined) formData.append("remove_avatar", "1");
+  appendFileOrUrl(formData, "avatar", data.avatar);
   return api.post<ApiResponse<User>>(END_POINTS.PROFILE.UPDATE, formData);
 };
 

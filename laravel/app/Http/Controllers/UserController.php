@@ -43,7 +43,10 @@ class UserController extends Controller
     {
         $validated = $request->validated();
         $role = $validated['role'];
-        unset($validated['role']);
+        $avatarUrl = $validated['avatar_url'] ?? null;
+        unset($validated['role'], $validated['avatar'], $validated['avatar_url']);
+
+        abort_if($role === 'dev' && ! $request->user()->hasRole('dev'), 403, 'Only a dev can create dev accounts.');
 
         $user = User::create($validated);
         $user->assignRole($role);
@@ -51,6 +54,8 @@ class UserController extends Controller
         if ($request->hasFile('avatar')) {
             $user->addMediaFromRequest('avatar')
                 ->toMediaCollection(self::USER_AVATAR);
+        } elseif ($avatarUrl !== null) {
+            $user->update(['avatar' => $avatarUrl]);
         }
 
         return new UserResource($user);
@@ -58,11 +63,19 @@ class UserController extends Controller
 
     public function update(UserUpdateRequest $request, User $user): UserResource
     {
-        $validated = $request->validated();
+        $actor = $request->user();
+        abort_unless($user->canBeManagedBy($actor), 403, 'You cannot modify this user.');
 
-        if (isset($validated['role'])) {
-            $user->syncRoles([$validated['role']]);
-            unset($validated['role']);
+        $validated = $request->validated();
+        $avatarUrl = $validated['avatar_url'] ?? null;
+        $role = $validated['role'] ?? null;
+        unset($validated['role'], $validated['avatar'], $validated['avatar_url']);
+
+        abort_if($role === 'dev' && ! $actor->hasRole('dev'), 403, 'Only a dev can assign the dev role.');
+        abort_if($role !== null && $user->id === $actor->id && $role !== $user->role, 403, 'You cannot change your own role.');
+
+        if ($role !== null) {
+            $user->syncRoles([$role]);
         }
 
         if (empty($validated['password'])) {
@@ -70,11 +83,21 @@ class UserController extends Controller
         }
 
         if ($request->hasFile('avatar')) {
-            $user->clearMediaCollection(self::USER_AVATAR);
+            $user->releaseAvatarMedia();
             $user->addMediaFromRequest('avatar')
                 ->toMediaCollection(self::USER_AVATAR);
+            $validated['avatar'] = null;
         } elseif ($request->boolean('remove_avatar')) {
-            $user->clearMediaCollection(self::USER_AVATAR);
+            $user->releaseAvatarMedia();
+            $validated['avatar'] = null;
+        } elseif ($avatarUrl !== null) {
+            // resubmitting the current media URL must not delete that file
+            if ($avatarUrl === $user->getFirstMediaUrl(self::USER_AVATAR)) {
+                $validated['avatar'] = null;
+            } else {
+                $user->releaseAvatarMedia();
+                $validated['avatar'] = $avatarUrl;
+            }
         }
 
         $user->update($validated);
@@ -84,7 +107,10 @@ class UserController extends Controller
 
     public function destroy(User $user): JsonResponse
     {
-        abort_unless(auth()->user()->hasRole('admin'), 403, 'Unauthorized.');
+        $actor = auth()->user();
+        abort_unless($actor->hasAnyRole(['admin', 'dev']), 403, 'Unauthorized.');
+        abort_if($user->id === $actor->id, 403, 'You cannot delete your own account.');
+        abort_unless($user->canBeManagedBy($actor), 403, 'You cannot delete this user.');
         $user->clearMediaCollection(self::USER_AVATAR);
         $user->delete();
 

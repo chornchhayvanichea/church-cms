@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import ConfirmModal from "~/components/dashboard/ConfirmModal.vue";
 import { DASHBOARD_ROUTES } from "~/constants/routes";
-import { UserRole } from "~/types/userTypes";
+import { UserRole, type User } from "~/types/userTypes";
 import type { UserIndexParams } from "~/services/users";
+import Auth from "~/layouts/auth.vue";
 
 definePageMeta({
   layout: "dashboard",
@@ -10,6 +11,7 @@ definePageMeta({
 });
 
 const userStore = useUserStore();
+const authStore = useAuthStore();
 const { users } = storeToRefs(userStore);
 
 const page = ref(1);
@@ -17,7 +19,13 @@ const search = ref("");
 const roleFilter = ref("All");
 const expandedIds = ref<Set<number>>(new Set());
 
-const roleItems = ["All", "Admin", "Editor"];
+const roleItems = ["All", "Admin", "Editor", "Dev"];
+
+// admins may only manage editors (and themselves); devs manage everyone
+const canManage = (user: User) =>
+  user.id === authStore.user?.id ||
+  authStore.isDev ||
+  user.role === UserRole.editor;
 
 const fetchUsers = () => {
   const params: UserIndexParams = { page: page.value };
@@ -54,19 +62,29 @@ const selectedId = ref<number | null>(null);
 const showConfirmModal = ref(false);
 
 const openDeleteModal = (id: number) => {
+  if (id === authStore.user?.id) return;
   selectedId.value = id;
   showConfirmModal.value = true;
 };
 
 const deleteUser = async () => {
-  if (!selectedId.value) return;
+  if (!selectedId.value || selectedId.value === authStore.user?.id) return;
   try {
     await userStore.deleteUser(selectedId.value);
-    toast.add({ title: "User deleted.", color: "success", icon: "i-lucide-check-circle" });
+    toast.add({
+      title: "User deleted.",
+      color: "success",
+      icon: "i-lucide-check-circle",
+    });
     showConfirmModal.value = false;
     await fetchUsers();
   } catch (e) {
-    toast.add({ title: "Failed to delete user.", description: getApiErrorMessage(e), color: "error", icon: "i-lucide-x-circle" });
+    toast.add({
+      title: "Failed to delete user.",
+      description: getApiErrorMessage(e),
+      color: "error",
+      icon: "i-lucide-x-circle",
+    });
     showConfirmModal.value = false;
   }
 };
@@ -135,7 +153,11 @@ const deleteUser = async () => {
             <p class="text-xs text-muted">{{ item.email }}</p>
           </div>
           <UBadge
-            :color="item.role === UserRole.admin ? 'primary' : 'neutral'"
+            :color="
+              item.role === UserRole.admin || item.role === UserRole.dev
+                ? 'primary'
+                : 'neutral'
+            "
             variant="subtle"
             class="capitalize shrink-0"
           >
@@ -148,12 +170,14 @@ const deleteUser = async () => {
               color="neutral"
               variant="ghost"
               :to="DASHBOARD_ROUTES.USERS_EDIT(item.id)"
+              :disabled="!canManage(item)"
             />
             <UButton
               icon="i-lucide-trash"
               size="sm"
               color="error"
               variant="ghost"
+              :disabled="item.id === authStore.user?.id || !canManage(item)"
               @click="openDeleteModal(item.id)"
             />
           </div>

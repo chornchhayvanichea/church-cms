@@ -26,7 +26,15 @@
             />
           </UFormField>
           <UFormField label="Role" required>
-            <USelect v-model="formData.role" :items="roleOptions" class="w-48" />
+            <USelect
+              v-model="formData.role"
+              :items="roleOptions"
+              :disabled="id === authStore.user?.id"
+              class="w-48"
+            />
+            <template v-if="id === authStore.user?.id" #help>
+              You cannot change your own role.
+            </template>
           </UFormField>
         </div>
       </UCard>
@@ -42,7 +50,7 @@
 
       <div class="flex justify-end gap-3">
         <UButton variant="ghost" color="neutral" @click="$router.back()">Cancel</UButton>
-        <UButton :loading="userStore.loading" @click="submitHandler">Update User</UButton>
+        <UButton :loading="userStore.loading" :disabled="!canEdit" @click="submitHandler">Update User</UButton>
       </div>
     </div>
   </div>
@@ -56,14 +64,26 @@ import { UserRole, type UserUpdateData } from "~/types/userTypes";
 definePageMeta({ layout: "dashboard", middleware: "dashboard" });
 
 const userStore = useUserStore();
+const authStore = useAuthStore();
 const toast = useToast();
 const route = useRoute();
 const id = Number(route.params.id);
 
-const roleOptions = [
+const roleOptions = computed(() => [
   { label: "Editor", value: UserRole.editor },
   { label: "Admin", value: UserRole.admin },
-];
+  ...(authStore.isDev ? [{ label: "Dev", value: UserRole.dev }] : []),
+]);
+
+const canEdit = computed(() => {
+  const target = userStore.user;
+  if (!target) return true;
+  return (
+    target.id === authStore.user?.id ||
+    authStore.isDev ||
+    target.role === UserRole.editor
+  );
+});
 
 const formData = ref<UserUpdateData>({
   name: "",

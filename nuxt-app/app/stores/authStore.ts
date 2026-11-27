@@ -15,7 +15,10 @@ export const useAuthStore = defineStore("auth", () => {
 
   const isLoggedIn = computed(() => user.value != null);
 
-  const isAdmin = computed(() => user.value?.role === "admin");
+  const isAdmin = computed(
+    () => user.value?.role === "admin" || user.value?.role === "dev",
+  );
+  const isDev = computed(() => user.value?.role === "dev");
 
   const getUser = async () => {
     loading.value = true;
@@ -45,6 +48,8 @@ export const useAuthStore = defineStore("auth", () => {
   const logout = async () => {
     await logoutApi();
     user.value = null;
+    // media is per-user data: don't let the next login see the previous cache
+    useMediaStore().reset();
     await navigateTo("/auth/login");
   };
   const values = {
@@ -54,6 +59,7 @@ export const useAuthStore = defineStore("auth", () => {
     message,
     isLoggedIn,
     isAdmin,
+    isDev,
     getUser,
     login,
     logout,

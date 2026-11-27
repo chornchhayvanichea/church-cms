@@ -25,6 +25,7 @@ class User extends Authenticatable implements HasMedia
     protected $fillable = [
         'name',
         'email',
+        'avatar',
         'password',
     ];
 
@@ -54,6 +55,37 @@ class User extends Authenticatable implements HasMedia
     public function getRoleAttribute(): ?string
     {
         return $this->roles->first()?->name;
+    }
+
+    public function roleRank(): int
+    {
+        return match ($this->role) {
+            'dev' => 3,
+            'admin' => 2,
+            'editor' => 1,
+            default => 0,
+        };
+    }
+
+    public function canBeManagedBy(User $actor): bool
+    {
+        return $actor->id === $this->id
+            || $actor->hasRole('dev')
+            || $this->roleRank() < $actor->roleRank();
+    }
+
+    public function releaseAvatarMedia(): void
+    {
+        // keep the file in the shared library; only the avatar link is cleared
+        $this->media()
+            ->where('collection_name', 'User/avatar')
+            ->get()
+            ->each(function ($media) {
+                $media->collection_name = 'Media/image';
+                $media->save();
+            });
+
+        $this->unsetRelation('media');
     }
 
     public function sermons()

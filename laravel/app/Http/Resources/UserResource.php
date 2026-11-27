@@ -25,7 +25,7 @@ class UserResource extends JsonResource
         if ($this->type === 'brief') {
             return [
                 'id' => $this->id,
-                'avatar' => $this->getFirstMediaUrl('User/avatar'),
+                'avatar' => $this->getFirstMediaUrl('User/avatar') ?: ($this->avatar ?? null),
                 'name' => $this->name,
             ];
         }
@@ -34,7 +34,7 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            'avatar' => $this->getFirstMediaUrl('User/avatar'),
+            'avatar' => $this->getFirstMediaUrl('User/avatar') ?: ($this->avatar ?? null),
             'role' => $this->role,
             'updated_at' => $this->updated_at,
             'created_at' => $this->created_at,

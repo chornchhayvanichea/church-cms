@@ -81,12 +81,14 @@ import { UserRole, type UserStoreData } from "~/types/userTypes";
 definePageMeta({ layout: "dashboard", middleware: "dashboard" });
 
 const userStore = useUserStore();
+const authStore = useAuthStore();
 const toast = useToast();
 
-const roleOptions = [
+const roleOptions = computed(() => [
   { label: "Editor", value: UserRole.editor },
   { label: "Admin", value: UserRole.admin },
-];
+  ...(authStore.isDev ? [{ label: "Dev", value: UserRole.dev }] : []),
+]);
 
 const formData = ref<UserStoreData>({
   name: "",

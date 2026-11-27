@@ -1,4 +1,5 @@
 export enum UserRole {
+  dev = "dev",
   admin = "admin",
   editor = "editor",
 }
@@ -18,7 +19,7 @@ export interface UserStoreData {
   email: string;
   password: string;
   role: UserRole;
-  avatar?: File | string;
+  avatar?: File | string | null;
 }
 
 export interface UserUpdateData {
@@ -26,5 +27,5 @@ export interface UserUpdateData {
   email?: string;
   password?: string;
   role?: UserRole;
-  avatar?: File | string;
+  avatar?: File | string | null;
 }
