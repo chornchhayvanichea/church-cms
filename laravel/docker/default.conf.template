@@ -1,0 +1,57 @@
+# Rendered by entrypoint.sh: __PORT__ is replaced with $PORT before nginx starts.
+server {
+    listen __PORT__;
+    server_name _;
+
+    root /var/www/html/public;
+    index index.php;
+
+    charset utf-8;
+
+    # Laravel's front controller handles every route that is not a real file.
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    error_page 404 /index.php;
+
+    location ~ \.php$ {
+        # Return 404 rather than passing a missing script to PHP-FPM, which
+        # would otherwise execute it as an empty response.
+        try_files $uri =404;
+
+        include fastcgi_params;
+        fastcgi_pass 127.0.0.1:9000;
+        fastcgi_index index.php;
+
+        # Resolve the path to the real script so symlinked roots still work.
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+
+        # Let Laravel see the client address rather than the proxy.
+        fastcgi_param REMOTE_ADDR $remote_addr;
+    }
+
+    # Never serve dotfiles; in particular no .env, .git or composer files.
+    location ~ /\.(?!well-known).* {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    location ~* \.(?:css|js|jpg|jpeg|png|gif|ico|svg|webp|woff2?)$ {
+        expires 7d;
+        access_log off;
+        try_files $uri =404;
+    }
+
+    # Static uploads served straight from disk when MEDIA_DISK=public.
+    location /storage/ {
+        expires 30d;
+        access_log off;
+        try_files $uri /index.php?$query_string;
+    }
+}

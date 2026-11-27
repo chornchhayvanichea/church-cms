@@ -1,0 +1,54 @@
+# Keep the build context small and make sure no secret or local artefact can
+# reach the image.
+
+# Secrets and environment
+.env
+.env.*
+
+# Never ship local database files or one-off dumps/scripts
+**/*.sqlite
+**/*.sqlite3
+**/*.dump
+neondb*.sh
+
+# Installed dependencies and build output (recreated in the image)
+vendor/
+node_modules/
+public/build/
+public/hot
+public/storage
+
+# Runtime state: recreated by the entrypoint, must not be baked in
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+storage/app/purifier/*
+storage/app/private/*
+storage/app/public/*
+storage/media-library/*
+!storage/**/.gitignore
+
+# Tests, tooling and local dev files
+tests/
+phpunit.xml
+.pest/
+.phpunit.cache/
+.phpunit.result.cache
+pint.json
+docker-compose*.yml
+
+# Editor and OS noise
+.git/
+.gitignore
+.github/
+.idea/
+.vscode/
+.fleet/
+.nova/
+.zed/
+.DS_Store
+Thumbs.db
+auth.json
+*.log
