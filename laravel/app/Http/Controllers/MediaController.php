@@ -5,9 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MediaRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Blog;
-use App\Models\Event;
-use App\Models\Series;
-use App\Models\Sermon;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -23,9 +21,12 @@ class MediaController extends Controller
         'video' => 'Media/video',
     ];
 
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
         $media = QueryBuilder::for(Media::class)
+            // the library is per-user: uploads belong to the user, never shared
+            ->where('model_type', $request->user()->getMorphClass())
+            ->where('model_id', $request->user()->id)
             ->allowedFilters([
                 AllowedFilter::partial('mime_type'),
             ])
@@ -66,16 +67,24 @@ class MediaController extends Controller
 
     public function destroy(int $id, Request $request): JsonResponse
     {
-        abort_unless($request->user()->hasRole('admin'), 403, 'Unauthorized.');
+        abort_unless($request->user()->hasAnyRole(['admin', 'dev']), 403, 'Unauthorized.');
 
         $media = Media::findOrFail($id);
 
+        // own uploads only; 404 so other users' media ids stay unguessable
+        abort_unless(
+            $media->model_type === $request->user()->getMorphClass()
+                && $media->model_id === $request->user()->id,
+            404,
+        );
+
         if (! $request->boolean('force')) {
-            $inUse = in_array($media->model_type, [Blog::class, Sermon::class, Event::class, Series::class])
-                || Media::where('model_type', Blog::class)
-                    ->where('original_url', $media->original_url)
-                    ->exists()
-                || Blog::where('thumbnail', $media->original_url)->exists();
+            // original_url is an accessor, not a column: compare against a real column instead
+            $url = $media->getUrl();
+
+            $inUse = $media->collection_name === 'User/avatar'
+                || Blog::where('thumbnail', $url)->exists()
+                || User::where('avatar', $url)->exists();
 
             if ($inUse) {
                 return response()->json([
@@ -84,6 +93,7 @@ class MediaController extends Controller
                 ], 422);
             }
         }
+
         $media->delete();
 
         return response()->json([

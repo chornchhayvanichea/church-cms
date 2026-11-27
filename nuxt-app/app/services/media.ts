@@ -8,7 +8,7 @@ import { END_POINTS } from "~/constants/api";
  * type is referred to mime_type of media
  */
 export const indexMediaApi = (page = 1, type?: string) => {
-  return api.get<PaginateResponse<Media[]>>(END_POINTS.MEDIA.INDEX, {
+  return api.get<PaginateResponse<Media>>(END_POINTS.MEDIA.INDEX, {
     params: {
       page,
 

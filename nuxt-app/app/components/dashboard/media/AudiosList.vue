@@ -4,7 +4,16 @@
       <UploadMedia :collection="MediaCollection.audio" />
     </div>
 
-    <div v-if="!audios.length" class="text-center py-12 text-gray-400 text-sm">
+    <p v-if="mediaStore.error" class="text-sm text-text-error">
+      {{ mediaStore.error }}
+    </p>
+    <div v-else-if="mediaStore.loading" class="flex justify-center py-12">
+      <UIcon name="i-lucide-loader-circle" class="size-6 animate-spin text-gray-400" />
+    </div>
+    <div
+      v-else-if="!audios.length"
+      class="text-center py-12 text-gray-400 text-sm"
+    >
       No audio files yet
     </div>
 
@@ -49,8 +58,8 @@
     </div>
     <UPagination
       v-model:page="page"
-      :total="mediaStore.meta.total"
-      :items-per-page="mediaStore.meta.per_page"
+      :total="mediaStore.audioMeta.total"
+      :items-per-page="mediaStore.audioMeta.per_page"
       class="flex justify-center mt-8"
     />
   </div>
@@ -61,16 +70,16 @@ import { MediaCollection } from "~/types/mediaTypes";
 import type { TMusicFlow } from "vue-music-flow";
 import UploadMedia from "./UploadMedia.vue";
 
-const page = ref(1);
-
 const mediaStore = useMediaStore();
+
+const page = computed({
+  get: () => mediaStore.audioMeta.current_page,
+  set: (p) => void mediaStore.getMedia(p, "audio"),
+});
 
 const { audios } = storeToRefs(mediaStore);
 onMounted(async () => {
-  await mediaStore.getMedia(page.value, "audio");
-});
-watch(page, async (newPage) => {
-  await mediaStore.getMedia(newPage, "audio");
+  await mediaStore.getMedia(1, "audio");
 });
 
 const deleteAudio = async (id: number) => {
@@ -93,7 +102,4 @@ const formatSize = (bytes: number) => {
   const mb = bytes / (1024 * 1024);
   return mb >= 1 ? `${mb.toFixed(1)} MB` : `${(bytes / 1024).toFixed(0)} KB`;
 };
-definePageMeta({
-  layout: "dashboard",
-});
 </script>

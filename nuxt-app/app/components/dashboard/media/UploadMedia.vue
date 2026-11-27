@@ -8,6 +8,9 @@
         multiple
         class="min-h-48"
       />
+      <p v-if="mediaStore.error" class="text-sm text-text-error">
+        {{ mediaStore.error }}
+      </p>
       <UButton
         label="Confirm"
         :loading="mediaStore.loading"
@@ -28,10 +31,14 @@ const files = ref<File[] | null>(null);
 const open = ref(false);
 const handleUpload = async () => {
   if (!files.value?.length) return;
-  for (const file of files.value) {
-    await mediaStore.uploadMedia({ file, collection: props.collection });
+  try {
+    for (const file of files.value) {
+      await mediaStore.uploadMedia({ file, collection: props.collection });
+    }
+    files.value = null;
+    open.value = false;
+  } catch {
+    // store already set mediaStore.error; keep the modal open so nothing is lost
   }
-  files.value = null;
-  open.value = false;
 };
 </script>

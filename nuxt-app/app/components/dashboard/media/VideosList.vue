@@ -5,7 +5,20 @@
         <UploadMedia :collection="MediaCollection.video" />
       </div>
     </div>
+    <p v-if="mediaStore.error" class="text-sm text-text-error">
+      {{ mediaStore.error }}
+    </p>
+    <div v-else-if="mediaStore.loading" class="flex justify-center py-12">
+      <UIcon name="i-lucide-loader-circle" class="size-6 animate-spin text-gray-400" />
+    </div>
     <div
+      v-else-if="!videos.length"
+      class="py-12 text-center text-sm text-gray-400"
+    >
+      No videos yet
+    </div>
+    <div
+      v-else
       class="grid gap-5"
       style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr))"
     >
@@ -22,14 +35,15 @@
             color="primary"
             variant="ghost"
             size="sm"
+            @click="deleteVideo(video.id)"
           />
         </div>
       </div>
     </div>
     <UPagination
       v-model:page="page"
-      :total="mediaStore.meta.total"
-      :items-per-page="mediaStore.meta.per_page"
+      :total="mediaStore.videoMeta.total"
+      :items-per-page="mediaStore.videoMeta.per_page"
       class="flex justify-center mt-8"
     />
   </div>
@@ -43,14 +57,17 @@ import VideoPlayer from "./VideoPlayer.vue";
 const mediaStore = useMediaStore();
 const { videos } = storeToRefs(mediaStore);
 
+const page = computed({
+  get: () => mediaStore.videoMeta.current_page,
+  set: (p) => void mediaStore.getMedia(p, "video"),
+});
 onMounted(async () => {
-  await mediaStore.getMedia(page.value, "video");
+  await mediaStore.getMedia(1, "video");
 });
 
-const page = ref(1);
-watch(page, async (newPage) => {
-  await mediaStore.getMedia(newPage, "video");
-});
+const deleteVideo = async (id: number) => {
+  await mediaStore.removeMedia(id);
+};
 </script>
 
 <style scoped></style>

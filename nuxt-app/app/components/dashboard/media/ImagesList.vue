@@ -11,7 +11,20 @@
       <UButton icon="i-lucide-grid-2x2" variant="outline" />
       <UButton icon="i-lucide-list" variant="outline" />
     </div>
+    <p v-if="mediaStore.error" class="text-sm text-text-error">
+      {{ mediaStore.error }}
+    </p>
+    <div v-else-if="mediaStore.loading" class="flex justify-center py-12">
+      <UIcon name="i-lucide-loader-circle" class="size-6 animate-spin text-gray-400" />
+    </div>
     <div
+      v-else-if="!filteredImages.length"
+      class="py-12 text-center text-sm text-gray-400"
+    >
+      No images yet
+    </div>
+    <div
+      v-else
       class="grid gap-3"
       style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr))"
     >
@@ -76,8 +89,8 @@
     </UModal>
     <UPagination
       v-model:page="page"
-      :total="mediaStore.meta.total"
-      :items-per-page="mediaStore.meta.per_page"
+      :total="mediaStore.imageMeta.total"
+      :items-per-page="mediaStore.imageMeta.per_page"
       class="flex justify-center mt-8"
     />
   </div>
@@ -87,13 +100,15 @@
 import { MediaCollection } from "~/types/mediaTypes";
 import UploadMedia from "./UploadMedia.vue";
 
-const page = ref(1);
-onMounted(async () => {
-  await mediaStore.getMedia(page.value, "image");
-});
+const mediaStore = useMediaStore();
 
-watch(page, async (newPage) => {
-  await mediaStore.getMedia(newPage, "image");
+const page = computed({
+  get: () => mediaStore.imageMeta.current_page,
+  // uploads reset the store to page 1, so the page must come from the store
+  set: (p) => void mediaStore.getMedia(p, "image"),
+});
+onMounted(async () => {
+  await mediaStore.getMedia(1, "image");
 });
 
 const sortItems = ref([
@@ -118,12 +133,10 @@ const openPreview = (url: string) => {
   zoom.value = 1;
   isOpen.value = true;
 };
-const mediaStore = useMediaStore();
 const { images } = storeToRefs(mediaStore);
 
 const deleteImage = async (id: number) => {
   await mediaStore.removeMedia(id);
-  console.log();
 };
 const filteredImages = computed(() => images.value);
 </script>
