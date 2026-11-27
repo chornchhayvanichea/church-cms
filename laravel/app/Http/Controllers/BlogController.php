@@ -168,11 +168,17 @@ class BlogController extends Controller
             ->get();
         $rows->each(function ($media) use ($blog, &$content) {
             $copy = $media->copy($blog, 'editor-images');
-            $content = str_replace(
-                [$media->getUrl(), '/storage/'.$media->id.'/'.$media->file_name],
-                $copy->getUrl(),
-                $content
-            );
+            $from = [$media->getUrl(), '/storage/'.$media->id.'/'.$media->file_name];
+            $content = str_replace($from, $copy->getUrl(), $content);
+
+            if ($blog->thumbnail) {
+                $thumbnail = str_replace($from, $copy->getUrl(), $blog->thumbnail);
+                if ($thumbnail !== $blog->thumbnail) {
+                    $blog->thumbnail = $thumbnail;
+                    $blog->save();
+                }
+            }
+
             $media->delete();
         });
     }

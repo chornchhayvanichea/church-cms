@@ -26,7 +26,7 @@ class BlogUpdateRequest extends FormRequest
             'title' => ['sometimes', 'string'],
             'content' => ['sometimes', 'string'],
             'excerpt' => ['sometimes', 'nullable', 'string'],
-            'thumbnail' => ['sometimes', 'nullable', 'mimes:jpg,jpeg,png,webp,gif'],
+            'thumbnail' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
             'published_at' => ['sometimes', 'nullable', 'date'],
             'status' => ['sometimes', 'in:draft,published,archived'],
         ];

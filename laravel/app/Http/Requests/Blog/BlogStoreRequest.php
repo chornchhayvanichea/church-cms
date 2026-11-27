@@ -25,7 +25,7 @@ class BlogStoreRequest extends FormRequest
             'title' => ['required', 'string'],
             'content' => ['required'],
             'excerpt' => ['nullable'],
-            'thumbnail' => ['nullable', 'mimes:jpg,jpeg,png,webp,gif'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
             'published_at' => ['nullable', 'date'],
             'status' => ['nullable', 'in:draft,published,archived'],
             'thumbnail_url' => ['nullable', 'url'],

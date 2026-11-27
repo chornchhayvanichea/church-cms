@@ -104,4 +104,73 @@ class BlogEditorImagesTest extends TestCase
 
         $this->assertCount(1, \App\Models\Blog::find($id)->getMedia('editor-images'));
     }
+
+    public function test_thumbnail_picked_from_a_temp_image_is_rewritten_to_the_copy(): void
+    {
+        $url = $this->uploadEditorImage();
+        $tempId = (int) filter_var($url, FILTER_SANITIZE_NUMBER_INT);
+
+        $response = $this->actingAs($this->admin)->postJson('/api/blogs', [
+            'title' => 'Hello',
+            'content' => '<p>no image in content</p>',
+            'thumbnail_url' => $url,
+        ]);
+        $response->assertCreated();
+
+        $blog = \App\Models\Blog::find($response->json('data.id'));
+
+        $this->assertSame($blog->getMedia('editor-images')->first()->getUrl(), $blog->thumbnail);
+        $this->assertStringNotContainsString("/storage/{$tempId}/", (string) $blog->thumbnail);
+        $this->assertCount(0, $this->admin->fresh()->getMedia('editor-temp'));
+    }
+
+    public function test_stale_thumbnail_host_and_id_resolve_to_the_blog_copy(): void
+    {
+        $url = $this->uploadEditorImage();
+        $response = $this->actingAs($this->admin)->postJson('/api/blogs', [
+            'title' => 'Hello',
+            'content' => "<p>see <img src=\"{$url}\"></p>",
+            'thumbnail_url' => $url,
+            'status' => 'published',
+            'published_at' => now()->toISOString(),
+        ]);
+        $response->assertCreated();
+
+        $blog = \App\Models\Blog::find($response->json('data.id'));
+        $copy = $blog->getMedia('editor-images')->first();
+
+        // simulate legacy data pointing at a deleted temp id on an old host
+        $blog->update(['thumbnail' => 'http://old-host.example/storage/999999/'.$copy->file_name]);
+
+        $row = collect($this->getJson('/api/public/blogs')->assertOk()->json('data'))
+            ->firstWhere('id', $blog->id);
+
+        $this->assertSame($copy->getUrl(), $row['thumbnail']);
+    }
+
+    public function test_thumbnail_resolves_for_multiple_blogs(): void
+    {
+        $expected = [];
+
+        foreach ([1, 2] as $i) {
+            $url = $this->uploadEditorImage();
+            $response = $this->actingAs($this->admin)->postJson('/api/blogs', [
+                'title' => "Blog {$i}",
+                'content' => '<p>body</p>',
+                'thumbnail_url' => $url,
+                'status' => 'published',
+                'published_at' => now()->toISOString(),
+            ]);
+            $response->assertCreated();
+
+            $blog = \App\Models\Blog::find($response->json('data.id'));
+            $expected[$blog->id] = $blog->getMedia('editor-images')->first()->getUrl();
+        }
+
+        $rows = collect($this->getJson('/api/public/blogs')->assertOk()->json('data'))->keyBy('id');
+
+        foreach ($expected as $id => $url) {
+            $this->assertSame($url, $rows[$id]['thumbnail']);
+        }
+    }
 }

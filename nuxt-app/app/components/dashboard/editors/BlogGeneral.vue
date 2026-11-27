@@ -34,8 +34,12 @@
       />
     </UFormField>
 
-    <UFormField>
-      <MediaPicker v-model="formData.thumbnail" mime-type="image" />
+    <UFormField label="Thumbnail">
+      <MediaPicker
+        v-model="formData.thumbnail"
+        mime-type="image"
+        :max-size-mb="2"
+      />
     </UFormField>
   </div>
 </template>
