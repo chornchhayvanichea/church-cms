@@ -13,6 +13,10 @@ export default defineNuxtConfig({
   ],
   colorMode: {
     preference: "light", // Sets the default theme to light mode
+    // cookie, not localStorage: the server can read it, so it renders the saved
+    // theme. With localStorage every SSR response was light and the client had to
+    // repair it after load, which is what made dark mode flip back to white.
+    storage: "cookie",
   },
   vite: {
     optimizeDeps: {
