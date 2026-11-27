@@ -1,9 +1,4 @@
-import {
-  getCSRFCookie,
-  getUserApi,
-  loginApi,
-  logoutApi,
-} from "~/services/auth";
+import { getUserApi, loginApi, logoutApi } from "~/services/auth";
 import type { LoginData } from "~/types/authTypes";
 import type { User } from "~/types/userTypes";
 
@@ -26,6 +21,8 @@ export const useAuthStore = defineStore("auth", () => {
       const response = await getUserApi();
       user.value = response.data.data;
     } catch (e) {
+      // No valid token: stay logged out rather than keeping stale state.
+      user.value = null;
       console.error(e);
     } finally {
       loading.value = false;
@@ -35,12 +32,12 @@ export const useAuthStore = defineStore("auth", () => {
     loading.value = true;
     error.value = null;
     try {
-      await getCSRFCookie();
       await loginApi(data);
       await getUser();
-    } catch (e: any) {
+    } catch (e) {
       error.value =
-        e?.response?.data?.message ?? "Invalid credentials. Please try again.";
+        (e as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message ?? "Invalid credentials. Please try again.";
     } finally {
       loading.value = false;
     }

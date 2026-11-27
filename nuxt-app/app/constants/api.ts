@@ -62,10 +62,8 @@ export const END_POINTS = {
     PUBLIC: `${API}/public/search`,
   },
   AUTH: {
-    LOGIN: `${API}/login`,
-    LOGOUT: `${API}/logout`,
-  },
-  SANCTUM: {
-    CSRF: "/sanctum/csrf-cookie",
+    // Served by Nuxt (server/routes/api/auth/*), which owns the HttpOnly cookie.
+    LOGIN: `${API}/auth/login`,
+    LOGOUT: `${API}/auth/logout`,
   },
 };

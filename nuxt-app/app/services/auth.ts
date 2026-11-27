@@ -4,15 +4,14 @@ import type { ApiResponse } from "~/types/dataWrapper";
 import type { User } from "~/types/userTypes";
 import type { LoginData } from "~/types/authTypes";
 
-export const getCSRFCookie = () => {
-  return api.get(END_POINTS.SANCTUM.CSRF);
-};
 export const getUserApi = () => {
   return api.get<ApiResponse<User>>(END_POINTS.USER.GET);
 };
-export const loginApi = async (data: LoginData) => {
-  await getCSRFCookie();
-  return api.post<ApiResponse<User>>(END_POINTS.AUTH.LOGIN, data);
+
+// Hits the Nuxt server route, not Laravel: that route swaps the credentials for
+// a token and keeps it in an HttpOnly cookie.
+export const loginApi = (data: LoginData) => {
+  return api.post<{ message: string; success: boolean }>(END_POINTS.AUTH.LOGIN, data);
 };
 
 export const logoutApi = () => {
