@@ -78,13 +78,16 @@ const items = computed<NavigationMenuItem[][]>(() => [
   <UDashboardSidebar
     collapsible
     resizable
-    :ui="{ footer: 'border-t border-default' }"
+    :ui="{
+      header: 'h-(--ui-header-height) shrink-0 flex items-center px-5',
+      body: 'flex flex-col gap-1 flex-1 overflow-y-auto px-3 py-4',
+    }"
   >
     <template #header="{ collapsed }">
       <div v-if="!collapsed" class="flex items-center gap-2.5">
         <LogoComponent class="h-5 w-auto shrink-0" />
         <span
-          class="text-sm font-semibold text-highlighted truncate"
+          class="text-[0.9375rem] font-semibold text-highlighted truncate"
           style="
             font-family: &quot;Cormorant Garamond&quot;, serif;
             letter-spacing: 0.01em;
@@ -142,6 +145,13 @@ const items = computed<NavigationMenuItem[][]>(() => [
         :collapsed="collapsed"
         :items="items[0]!"
         orientation="vertical"
+        :ui="{
+          link: 'py-2 text-[0.9375rem]',
+          linkLeadingIcon: 'size-5',
+          linkLabel: 'truncate',
+          childLink: 'px-2 py-1.5 text-[0.9375rem]',
+          childLinkIcon: 'size-4',
+        }"
       />
     </template>
   </UDashboardSidebar>

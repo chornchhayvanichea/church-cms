@@ -128,7 +128,7 @@ const listenLinks = [
         <div class="flex flex-wrap gap-3 justify-center">
           <NuxtLink
             to="/sermons"
-            class="inline-flex items-center gap-2 px-6 py-3 bg-text-inverse text-text-primary text-sm font-medium rounded-full hover:bg-surface/90 transition-colors focus-ring sans"
+            class="inline-flex items-center gap-2 px-6 py-3 bg-text-inverse text-surface-dark text-sm font-medium rounded-full hover:bg-text-inverse/90 transition-colors focus-ring sans"
           >
             <UIcon name="i-lucide-play" class="w-4 h-4" />
             Listen to Sermons
