@@ -14,9 +14,9 @@ useHead({
 </script>
 
 <template>
-  <div class="font-sans antialiased">
+  <div class="flex min-h-svh flex-col font-sans antialiased">
     <AppHeader />
-    <UMain>
+    <UMain class="min-h-0 flex-1">
       <slot />
     </UMain>
     <AppFooter />

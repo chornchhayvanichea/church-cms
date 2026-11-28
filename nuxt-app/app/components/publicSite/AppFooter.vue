@@ -26,10 +26,10 @@ const moreLinks = [
     >
       <!-- Top: brand + link columns -->
       <div
-        class="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-12 lg:gap-x-12"
+        class="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-4 lg:gap-x-10"
       >
         <!-- Brand -->
-        <div class="col-span-2 space-y-5 lg:col-span-4">
+        <div class="col-span-2 space-y-5 lg:col-span-1">
           <div class="flex items-center gap-3">
             <div class="rounded-md bg-white/10 p-2">
               <LogoComponent class="h-5 w-auto" />
@@ -62,7 +62,7 @@ const moreLinks = [
         </div>
 
         <!-- Quick Links -->
-        <div class="col-span-1 space-y-4 lg:col-span-2">
+        <div class="col-span-1 space-y-4 lg:col-span-1">
           <h3
             class="sans text-[0.6875rem] font-semibold tracking-[0.16em] text-text-inverse/40 uppercase"
           >
@@ -81,7 +81,7 @@ const moreLinks = [
         </div>
 
         <!-- Contact -->
-        <div class="col-span-1 space-y-4 lg:col-span-3">
+        <div class="col-span-1 space-y-4 lg:col-span-1">
           <h3
             class="sans text-[0.6875rem] font-semibold tracking-[0.16em] text-text-inverse/40 uppercase"
           >
@@ -124,7 +124,7 @@ const moreLinks = [
         </div>
 
         <!-- More -->
-        <div class="col-span-2 space-y-4 lg:col-span-3">
+        <div class="col-span-2 space-y-4 lg:col-span-1">
           <h3
             class="sans text-[0.6875rem] font-semibold tracking-[0.16em] text-text-inverse/40 uppercase"
           >
